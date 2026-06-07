@@ -1,0 +1,86 @@
+# Environment and secrets (NEVER commit)
+.env
+.env.local
+.env.*.local
+!.env.example
+*.pem
+credentials.json
+secrets/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# Testing and linting
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+.ruff_cache/
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.hypothesis/
+
+# IDEs and editors
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+.settings/
+*.code-workspace
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Application runtime data (generated locally / in Docker volume)
+data/
+logs/
+uploads/
+chroma/
+*.db
+*.sqlite3
+*.log
+
+# Docker local overrides (optional per-developer)
+docker-compose.override.yml
+
+# Jupyter
+.ipynb_checkpoints/
+
+# FastAPI / uvicorn
+*.pid
+
+# Cursor / agent (local only)
+.cursor/

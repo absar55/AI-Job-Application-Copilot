@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Career Copilot — AI Job Application Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/app.css" />
+</head>
+<body>
+  <div class="bg-mesh" aria-hidden="true"></div>
+
+  <button type="button" class="menu-toggle" id="menuToggle" aria-label="Open menu">☰</button>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">✦</div>
+        <div>
+          <h1>Career Copilot</h1>
+          <span>Agentic AI Assistant</span>
+        </div>
+      </div>
+
+      <div class="profile-switcher">
+        <label>Active profile</label>
+        <div class="profile-active-row">
+          <span class="profile-avatar" id="profileAvatar" aria-hidden="true">👤</span>
+          <span class="profile-active-name" id="profileActiveName">—</span>
+        </div>
+        <select id="profileSelect" aria-label="Switch profile"></select>
+        <button type="button" class="btn btn-ghost btn-sm profile-new-btn" id="newProfileBtn">+ New profile</button>
+        <p class="profile-hint">Profiles on this device only. Each has its own memory and documents.</p>
+      </div>
+
+      <nav class="nav" role="navigation">
+        <button type="button" class="nav-btn active" data-panel="chat">
+          <span class="icon">💬</span> Chat
+        </button>
+        <button type="button" class="nav-btn" data-panel="documents">
+          <span class="icon">📄</span> Documents
+        </button>
+        <button type="button" class="nav-btn" data-panel="tools">
+          <span class="icon">⚡</span> Career Tools
+        </button>
+        <button type="button" class="nav-btn" data-panel="applications">
+          <span class="icon">📋</span> Applications
+        </button>
+        <button type="button" class="nav-btn" data-panel="profile">
+          <span class="icon">🎯</span> Career Profile
+        </button>
+        <button type="button" class="nav-btn" data-panel="mock-interview">
+          <span class="icon">🎤</span> Mock Interview
+        </button>
+        <button type="button" class="nav-btn" data-panel="about">
+          <span class="icon">ℹ️</span> About
+        </button>
+      </nav>
+
+      <div class="status-pill warn" id="apiStatus">
+        <span class="status-dot"></span>
+        Checking API…
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- Chat -->
+      <section class="panel active" id="panel-chat" data-panel="chat">
+        <header class="page-header">
+          <h2>Your career assistant</h2>
+          <p>Ask anything — the agent picks the right tools automatically.</p>
+        </header>
+        <div class="chat-layout">
+          <div class="chat-messages" id="chatMessages">
+            <div class="chat-welcome" id="chatWelcome">
+              <h3>Where should we start?</h3>
+              <p>Upload your resume and a job description under <strong>Documents</strong> — chat uses both automatically.</p>
+              <div id="chatDocStatus" class="chat-doc-status"></div>
+              <div class="suggestions">
+                <button type="button" class="suggestion" data-prompt="How well do I match this job? Give me a score and missing skills.">Match score</button>
+                <button type="button" class="suggestion" data-prompt="What skills should I learn for this role?">Skill gaps</button>
+                <button type="button" class="suggestion" data-prompt="Prepare me for a technical interview for this position.">Interview prep</button>
+                <button type="button" class="suggestion" data-prompt="I want to become an AI Automation Engineer. Remember this goal.">Set career goal</button>
+              </div>
+            </div>
+          </div>
+          <div class="chat-input-bar">
+            <textarea id="chatInput" rows="1" placeholder="Message your copilot…" aria-label="Chat message"></textarea>
+            <button type="button" class="btn btn-primary" id="sendChat">Send</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Documents -->
+      <section class="panel" id="panel-documents" data-panel="documents">
+        <header class="page-header">
+          <h2>Documents</h2>
+          <p>Upload your resume and job descriptions — they’re analyzed and indexed for RAG.</p>
+        </header>
+        <div class="cards">
+          <div class="card">
+            <h3>Resume</h3>
+            <p>PDF or DOCX — skills, experience, and projects extracted automatically.</p>
+            <div class="dropzone" id="resumeDrop" tabindex="0">
+              <div class="dz-icon">📎</div>
+              <div>Drag & drop or <strong>click to browse</strong></div>
+              <div class="file-name" id="resumeFileName"></div>
+              <input type="file" id="resumeInput" accept=".pdf,.docx,.doc,.txt" />
+            </div>
+            <button type="button" class="btn btn-primary" id="uploadResume" style="margin-top:1rem" disabled>Upload resume</button>
+            <div class="output-wrap" id="resumeResult" hidden></div>
+          </div>
+          <div class="card">
+            <h3>Job description</h3>
+            <p>Parse requirements, skills, and responsibilities from any posting file.</p>
+            <div class="dropzone" id="jdDrop" tabindex="0">
+              <div class="dz-icon">📋</div>
+              <div>Drag & drop or <strong>click to browse</strong></div>
+              <div class="file-name" id="jdFileName"></div>
+              <input type="file" id="jdInput" accept=".pdf,.docx,.doc,.txt" />
+            </div>
+            <button type="button" class="btn btn-primary" id="uploadJd" style="margin-top:1rem" disabled>Upload job description</button>
+            <div class="output-wrap" id="jdResult" hidden></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tools -->
+      <section class="panel" id="panel-tools" data-panel="tools">
+        <header class="page-header">
+          <h2>Career tools</h2>
+          <p>Company and role are read from your uploaded job description automatically.</p>
+        </header>
+        <div id="jdContextBanner"></div>
+        <p class="tools-hint">Upload <strong>Resume</strong> and <strong>Job description</strong> under Documents first.</p>
+        <div class="cards">
+          <div class="card">
+            <h3>Match analysis</h3>
+            <p>Compare your resume against the stored job description.</p>
+            <button type="button" class="btn btn-primary" id="runMatch">Run match score</button>
+            <div class="output-wrap" id="matchResult"></div>
+          </div>
+          <div class="card">
+            <h3>Skill gap</h3>
+            <p>Learning roadmap for the role in your uploaded job description.</p>
+            <button type="button" class="btn btn-primary" id="runSkillGap">Analyze skill gaps</button>
+            <div class="output-wrap" id="skillGapResult"></div>
+          </div>
+          <div class="card">
+            <h3>Cover letter</h3>
+            <p>ATS-friendly letter using your resume + uploaded JD (company & role auto-filled).</p>
+            <div class="form-row">
+              <div style="grid-column:1/-1">
+                <label for="clInstructions">Extra instructions (optional)</label>
+                <textarea id="clInstructions" placeholder="Tone, highlights to emphasize…"></textarea>
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary" id="runCoverLetter">Generate cover letter</button>
+            <div class="output-wrap" id="coverLetterResult"></div>
+          </div>
+          <div class="card">
+            <h3>Interview prep</h3>
+            <p>Technical, behavioral, and company questions for your uploaded role.</p>
+            <div class="form-row">
+              <div style="grid-column:1/-1">
+                <label for="intContext">Extra context (optional)</label>
+                <textarea id="intContext" placeholder="Interview format, team focus, concerns…"></textarea>
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary" id="runInterview">Prepare interview</button>
+            <div class="output-wrap" id="interviewResult"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Applications -->
+      <section class="panel" id="panel-applications" data-panel="applications">
+        <header class="page-header">
+          <h2>Application tracker</h2>
+          <p>Track roles from your uploaded job description — company & title auto-filled from the JD.</p>
+        </header>
+        <div id="appStatsRow"></div>
+        <div class="cards" style="margin-bottom:1.25rem">
+          <div class="card">
+            <h3>Track uploaded job</h3>
+            <p>Creates an application from your current job description (Documents tab).</p>
+            <label class="checkbox-row">
+              <input type="checkbox" id="appIncludeMatch" />
+              Include match score (requires resume)
+            </label>
+            <button type="button" class="btn btn-primary" id="addFromJob" style="margin-top:0.75rem">Track uploaded job</button>
+          </div>
+          <div class="card">
+            <h3>Manual entry</h3>
+            <p>Leave company/role empty to use values from uploaded JD.</p>
+            <div class="form-row">
+              <div>
+                <label for="appStatus">Status</label>
+                <select id="appStatus">
+                  <option>Applied</option>
+                  <option>Interview Scheduled</option>
+                  <option>Rejected</option>
+                  <option>Offer Received</option>
+                  <option>Withdrawn</option>
+                </select>
+              </div>
+              <div>
+                <label for="appInterviewDate">Interview date</label>
+                <input type="date" id="appInterviewDate" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div style="grid-column:1/-1">
+                <label for="appNotes">Notes</label>
+                <textarea id="appNotes" placeholder="Recruiter, referral, next steps…"></textarea>
+              </div>
+            </div>
+            <button type="button" class="btn btn-ghost" id="addApplication">Add application</button>
+          </div>
+        </div>
+        <div class="app-list" id="appList"></div>
+      </section>
+
+      <!-- Mock Interview -->
+      <section class="panel" id="panel-mock-interview" data-panel="mock-interview">
+        <header class="page-header">
+          <h2>Mock interview</h2>
+          <p>Realistic simulation: question → your answer → AI evaluation → next question. History saved per user.</p>
+        </header>
+        <div id="mockJdBanner"></div>
+        <div class="cards">
+          <div class="card">
+            <h3>Start session</h3>
+            <p>Uses your uploaded resume and job description. 80–90% JD-focused, 10–20% resume deep-dives, plus behavioral.</p>
+            <div class="form-row">
+              <div style="grid-column:1/-1">
+                <label for="mockContext">Extra context (optional)</label>
+                <textarea id="mockContext" placeholder="Interview format, seniority, areas to stress…"></textarea>
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary" id="startMockInterview">Start mock interview</button>
+          </div>
+          <div class="card mock-active-card" id="mockActiveCard" hidden>
+            <div class="mock-progress" id="mockProgress"></div>
+            <h3 id="mockQuestionTitle">Question</h3>
+            <p class="mock-category" id="mockQuestionCategory"></p>
+            <p class="lead" id="mockQuestionText"></p>
+            <label for="mockAnswer">Your answer</label>
+            <textarea id="mockAnswer" rows="5" placeholder="Answer as you would in a real interview…"></textarea>
+            <button type="button" class="btn btn-primary" id="submitMockAnswer" style="margin-top:0.75rem">Submit answer</button>
+            <div class="output-wrap" id="mockEvalResult" hidden></div>
+          </div>
+        </div>
+        <div class="output-section full" style="margin-top:1.5rem">
+          <h4>Past sessions</h4>
+          <div id="mockSessionList"><p class="meta">Start a session or switch profile to see history.</p></div>
+        </div>
+      </section>
+
+      <!-- About -->
+      <section class="panel" id="panel-about" data-panel="about">
+        <header class="page-header">
+          <h2>About Career Copilot</h2>
+          <p>Your personal AI career coach — multi-user, persistent memory, RAG, and agentic tools.</p>
+        </header>
+        <div class="card about-card">
+          <h3>Built by</h3>
+          <p class="about-name">Absar Khalid</p>
+          <ul class="about-links">
+            <li>Email: <a href="mailto:mabsarkhalid@gmail.com">mabsarkhalid@gmail.com</a></li>
+            <li>Phone: <a href="tel:+923015483527">+92 301 5483527</a></li>
+            <li>LinkedIn: <a href="https://www.linkedin.com/in/muhammad-absar-khalid-58aa18293" target="_blank" rel="noopener">muhammad-absar-khalid</a></li>
+          </ul>
+          <p class="meta">Each profile on your device has isolated memory in SQLite and its own vector store. Switch profiles from the sidebar.</p>
+        </div>
+      </section>
+
+      <!-- Profile -->
+      <section class="panel" id="panel-profile" data-panel="profile">
+        <header class="page-header">
+          <h2>Career profile</h2>
+          <p>Auto-filled from your uploaded CV and job description. Used in chat and tools.</p>
+        </header>
+        <button type="button" class="btn btn-primary btn-sm" id="syncProfile" style="margin-bottom:1rem">Sync from CV & JD</button>
+        <div id="profileContent">
+          <p class="meta">Upload documents, then sync or open this tab.</p>
+        </div>
+      </section>
+      <footer class="app-footer">
+        <span>Career Copilot</span>
+        <span>·</span>
+        <span>Built by <a href="mailto:mabsarkhalid@gmail.com">Absar Khalid</a></span>
+        <span>·</span>
+        <a href="https://www.linkedin.com/in/muhammad-absar-khalid-58aa18293" target="_blank" rel="noopener">LinkedIn</a>
+      </footer>
+    </main>
+  </div>
+
+  <div class="toast-container" id="toasts" aria-live="polite"></div>
+
+  <div class="profile-modal" id="profileModal" hidden role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <div class="profile-modal-backdrop"></div>
+    <div class="profile-modal-card">
+      <h2 id="profileModalTitle">Welcome to Career Copilot</h2>
+      <p id="profileModalSubtitle" class="profile-modal-sub">Enter your name to get started.</p>
+      <form id="profileModalForm">
+        <label for="profileNameInput">Your name</label>
+        <input type="text" id="profileNameInput" placeholder="e.g. Alex" autocomplete="name" required maxlength="80" />
+        <button type="submit" class="btn btn-primary" id="profileModalSubmit">Get started</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/js/formatters.js"></script>
+  <script src="/static/js/profiles.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# Development overrides — hot reload (mount source code)
+services:
+  career-copilot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    volumes:
+      - copilot_data:/app/data
+      - ./:/app:cached
+    environment:
+      LOG_LEVEL: DEBUG

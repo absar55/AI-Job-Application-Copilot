@@ -1,0 +1,30 @@
+services:
+  career-copilot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: career-copilot:latest
+    container_name: career-copilot
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    env_file:
+      - .env
+    environment:
+      CHROMA_PERSIST_DIR: /app/data/chroma
+      UPLOAD_DIR: /app/data/uploads
+      MEMORY_DIR: /app/data/memory
+      DOCUMENTS_DIR: /app/data/documents
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    volumes:
+      - copilot_data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 45s
+
+volumes:
+  copilot_data:
+    name: career_copilot_data
